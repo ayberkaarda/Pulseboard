@@ -16,8 +16,9 @@ RUN ./gradlew --no-daemon bootJar -x test \
 # ---- Runtime stage -------------------------------------------------------
 FROM eclipse-temurin:25-jre-noble AS runtime
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl \
+# Retry package downloads so a brief mirror outage does not fail the image build.
+RUN apt-get -o Acquire::Retries=3 update \
+    && apt-get -o Acquire::Retries=3 install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --system --gid 10001 pulseboard \
     && useradd --system --uid 10001 --gid pulseboard --no-create-home pulseboard
